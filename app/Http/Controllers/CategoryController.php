@@ -34,7 +34,10 @@ class CategoryController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        Category::create($request->all());
+        $data = $request->all();
+        $data['is_active'] = $request->has('is_active');
+
+        Category::create($data);
 
         return redirect()->route('categories.index')
             ->with('success', 'Categoria criada com sucesso!');
@@ -66,7 +69,10 @@ class CategoryController extends Controller
             'description' => 'nullable|string',
         ]);
 
-        $category->update($request->all());
+        $data = $request->all();
+        $data['is_active'] = $request->has('is_active');
+
+        $category->update($data);
 
         return redirect()->route('categories.index')
             ->with('success', 'Categoria atualizada com sucesso!');

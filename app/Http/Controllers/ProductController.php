@@ -38,7 +38,10 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
         ]);
 
-        Product::create($request->all());
+        $data = $request->all();
+        $data['is_active'] = $request->has('is_active');
+
+        Product::create($data);
 
         return redirect()->route('products.index')
             ->with('success', 'Produto criado com sucesso!');
@@ -73,7 +76,10 @@ class ProductController extends Controller
             'category_id' => 'required|exists:categories,id',
         ]);
 
-        $product->update($request->all());
+        $data = $request->all();
+        $data['is_active'] = $request->has('is_active');
+
+        $product->update($data);
 
         return redirect()->route('products.index')
             ->with('success', 'Produto atualizado com sucesso!');
