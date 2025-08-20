@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Sale;
+use App\Models\SaleItem;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class SaleController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $sales = Sale::with(['user', 'saleItems.product'])
+            ->orderBy('sale_date', 'desc')
+            ->paginate(20);
+        
+        return view('sales.index', compact('sales'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $products = Product::where('is_active', true)->with('category')->orderBy('name')->get();
+        
+        return view('sales.create', compact('categories', 'products'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.quantity' => 'required|integer|min:1',
+            'payment_method' => 'required|in:dinheiro,cartao,pix',
+            'card_type' => 'required_if:payment_method,cartao|in:credito,debito',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $totalAmount = 0;
+            foreach ($request->items as $item) {
+                $product = Product::find($item['product_id']);
+                $totalAmount += $product->price * $item['quantity'];
+            }
+
+            $sale = Sale::create([
+                'sale_date' => now(),
+                'total_amount' => $totalAmount,
+                'payment_method' => $request->payment_method,
+                'card_type' => $request->card_type,
+                'user_id' => auth()->id() ?? 1,
+            ]);
+
+            foreach ($request->items as $item) {
+                $product = Product::find($item['product_id']);
+                SaleItem::create([
+                    'sale_id' => $sale->getKey(),
+                    'product_id' => $item['product_id'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $product->price,
+                    'subtotal' => $product->price * $item['quantity'],
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('sales.index')
+                ->with('success', 'Venda registrada com sucesso!');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Erro ao registrar venda: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Sale $sale)
+    {
+        $sale->load(['user', 'saleItems.product.category']);
+        return view('sales.show', compact('sale'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Sale $sale)
+    {
+        return redirect()->route('sales.index')
+            ->with('error', 'Não é possível editar vendas já registradas!');
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Sale $sale)
+    {
+        return redirect()->route('sales.index')
+            ->with('error', 'Não é possível editar vendas já registradas!');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Sale $sale)
+    {
+        return redirect()->route('sales.index')
+            ->with('error', 'Não é possível excluir vendas já registradas!');
+    }
+}
