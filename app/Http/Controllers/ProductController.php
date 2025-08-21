@@ -2,18 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    // Categorias pré-definidas
+    private $categories = [
+        'Bebidas' => 'Bebidas',
+        'Lanches' => 'Lanches',
+        'Doces' => 'Doces',
+        'Salgados' => 'Salgados',
+        'Combos' => 'Combos',
+        'Outros' => 'Outros'
+    ];
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        $products = Product::with('category')->orderBy('name')->get();
+        $products = Product::orderBy('name')->get();
         return view('products.index', compact('products'));
     }
 
@@ -22,7 +31,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $categories = $this->categories;
         return view('products.create', compact('categories'));
     }
 
@@ -35,7 +44,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
+            'category' => 'required|string|in:' . implode(',', array_keys($this->categories)),
         ]);
 
         $data = $request->all();
@@ -60,7 +69,7 @@ class ProductController extends Controller
      */
     public function edit(Product $product)
     {
-        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $categories = $this->categories;
         return view('products.edit', compact('product', 'categories'));
     }
 
@@ -73,7 +82,7 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'category_id' => 'required|exists:categories,id',
+            'category' => 'required|string|in:' . implode(',', array_keys($this->categories)),
         ]);
 
         $data = $request->all();

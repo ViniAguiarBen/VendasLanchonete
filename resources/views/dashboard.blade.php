@@ -163,8 +163,7 @@
                                     </div>
                                     <div>
                                         <div class="text-lg font-semibold text-gray-800">{{ $product->name }}</div>
-                                        <div class="text-sm text-gray-500">Categoria:
-                                            {{ $product->category->name ?? 'N/A' }}</div>
+                                        <div class="text-sm text-gray-500">Categoria: {{ $product->category ?? 'N/A' }}</div>
                                     </div>
                                 </div>
                                 <div class="text-right">

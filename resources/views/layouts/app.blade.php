@@ -37,12 +37,6 @@
                         Dashboard
                     </a>
                     
-                    <a href="{{ route('categories.index') }}"
-                        class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('categories.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
-                        <i class="fas fa-tags mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
-                        Categorias
-                    </a>
-                    
                     <a href="{{ route('products.index') }}"
                         class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('products.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
                         <i class="fas fa-box mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
@@ -78,10 +72,6 @@
                     <a href="{{ route('dashboard') }}"
                         class="block px-4 py-3 font-medium rounded-lg transition-all duration-300 transform hover:translate-x-2 {{ request()->routeIs('dashboard') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
                         <i class="fas fa-chart-line mr-3"></i>Dashboard
-                    </a>
-                    <a href="{{ route('categories.index') }}"
-                        class="block px-4 py-3 font-medium rounded-lg transition-all duration-300 transform hover:translate-x-2 {{ request()->routeIs('categories.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
-                        <i class="fas fa-tags mr-3"></i>Categorias
                     </a>
                     <a href="{{ route('products.index') }}"
                         class="block px-4 py-3 font-medium rounded-lg transition-all duration-300 transform hover:translate-x-2 {{ request()->routeIs('products.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
