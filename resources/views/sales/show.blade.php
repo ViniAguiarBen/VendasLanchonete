@@ -1,136 +1,261 @@
 @extends('layouts.app')
 
-@section('title', 'Detalhes da Venda - Sistema de Vendas')
+@section('title', 'Venda #' . $sale->id . ' - Sistema de Vendas')
 
 @section('content')
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="sm:flex sm:items-center">
-            <div class="sm:flex-auto">
-                <h1 class="text-2xl font-semibold text-gray-900">Venda #{{ $sale->id }}</h1>
-                <p class="mt-2 text-sm text-gray-700">Detalhes completos da venda realizada</p>
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8 text-center">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Venda #{{ $sale->id }}</h1>
+        <p class="text-lg text-gray-600">Detalhes completos da venda realizada</p>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Informações Principais -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 mb-8">
+            <div class="bg-gray-900 px-6 py-4">
+                <h3 class="text-white font-semibold text-lg">
+                    <i class="fas fa-receipt mr-2"></i>
+                    Informações da Venda
+                </h3>
             </div>
-            <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
-                <a href="{{ route('sales.index') }}"
-                    class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                    Voltar
-                </a>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Coluna 1: Dados Básicos -->
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-calendar text-blue-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">Data e Hora</div>
+                                <div class="font-medium text-gray-900">{{ $sale->sale_date->format('d/m/Y') }}</div>
+                                <div class="text-sm text-gray-600">{{ $sale->sale_date->format('H:i:s') }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-user text-green-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">Atendente</div>
+                                <div class="font-medium text-gray-900">{{ $sale->user->name }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna 2: Pagamento -->
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-credit-card text-purple-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">Forma de Pagamento</div>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold 
+                                    @if ($sale->payment_method === 'dinheiro') bg-green-100 text-green-800 border border-green-200
+                                    @elseif($sale->payment_method === 'cartao') bg-blue-100 text-blue-800 border border-blue-200
+                                    @else bg-purple-100 text-purple-800 border border-purple-200 @endif">
+                                    <i class="fas fa-@if ($sale->payment_method === 'dinheiro') money-bill-wave @elseif($sale->payment_method === 'cartao') credit-card @else bolt @endif mr-2"></i>
+                                    {{ ucfirst($sale->payment_method) }}
+                                    @if ($sale->payment_method === 'cartao' && $sale->card_type)
+                                        ({{ ucfirst($sale->card_type) }})
+                                    @endif
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
+                                <i class="fas fa-box text-orange-600"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm text-gray-500">Quantidade de Itens</div>
+                                <div class="font-medium text-gray-900">{{ $sale->saleItems->sum('quantity') }} unidades</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna 3: Total -->
+                    <div class="space-y-4">
+                        <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
+                            <div class="text-center">
+                                <div class="text-sm text-gray-600 mb-1">Total da Venda</div>
+                                <div class="text-3xl font-bold text-green-600">R$ {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="mt-8 space-y-6">
-            <!-- Informações da Venda -->
-            <div class="bg-white shadow rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Informações da Venda</h3>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                        <dl class="space-y-3">
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500">Data e Hora</dt>
-                                <dd class="text-sm text-gray-900">{{ $sale->sale_date->format('d/m/Y H:i:s') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500">Atendente</dt>
-                                <dd class="text-sm text-gray-900">{{ $sale->user->name }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500">Forma de Pagamento</dt>
-                                <dd class="text-sm text-gray-900">
-                                    <span
-                                        class="inline-flex rounded-full px-2 text-xs font-semibold leading-5 
-                                    @if ($sale->payment_method === 'dinheiro') bg-green-100 text-green-800
-                                    @elseif($sale->payment_method === 'cartao') bg-blue-100 text-blue-800
-                                    @else bg-purple-100 text-purple-800 @endif">
-                                        {{ ucfirst($sale->payment_method) }}
-                                        @if ($sale->payment_method === 'cartao' && $sale->card_type)
-                                            ({{ ucfirst($sale->card_type) }})
-                                        @endif
+        <!-- Itens da Venda -->
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 mb-8">
+            <div class="bg-gray-900 px-6 py-4">
+                <h3 class="text-white font-semibold text-lg">
+                    <i class="fas fa-shopping-cart mr-2"></i>
+                    Itens da Venda
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Produto
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Categoria
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Quantidade
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Preço Unit.
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Subtotal
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach ($sale->saleItems as $item)
+                            <tr class="hover:bg-gray-50 transition-colors duration-200">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center">
+                                        <div class="flex-shrink-0 h-10 w-10">
+                                            <div class="h-10 w-10 rounded-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                                                <i class="fas fa-box text-white"></i>
+                                            </div>
+                                        </div>
+                                        <div class="ml-4">
+                                            <div class="text-sm font-medium text-gray-900">{{ $item->product->name }}</div>
+                                            @if ($item->product->description)
+                                                <div class="text-sm text-gray-500 truncate max-w-xs">{{ $item->product->description }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                                        {{ $item->product->category ?? 'Sem categoria' }}
                                     </span>
-                                </dd>
-                            </div>
-                        </dl>
-                    </div>
-
-                    <div>
-                        <dl class="space-y-3">
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500">Total da Venda</dt>
-                                <dd class="text-2xl font-bold text-green-600">R$
-                                    {{ number_format($sale->total_amount, 2, ',', '.') }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-sm font-medium text-gray-500">Quantidade de Itens</dt>
-                                <dd class="text-sm text-gray-900">{{ $sale->saleItems->sum('quantity') }} unidades</dd>
-                            </div>
-                        </dl>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Itens da Venda -->
-            <div class="bg-white shadow rounded-lg p-6">
-                <h3 class="text-lg font-medium text-gray-900 mb-4">Itens da Venda</h3>
-
-                <div class="overflow-hidden">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
-                            <tr>
-                                <th scope="col"
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Produto</th>
-                                <th scope="col"
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Categoria</th>
-                                <th scope="col"
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Quantidade</th>
-                                <th scope="col"
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Preço Unit.</th>
-                                <th scope="col"
-                                    class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Subtotal</th>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-center">
+                                        <div class="text-sm font-medium text-gray-900">{{ $item->quantity }}</div>
+                                        <div class="text-xs text-gray-500">unidades</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">R$ {{ number_format($item->unit_price, 2, ',', '.') }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-bold text-gray-900">R$ {{ number_format($item->subtotal, 2, ',', '.') }}</div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
-                            @foreach ($sale->saleItems as $item)
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">{{ $item->product->name }}</div>
-                                        @if ($item->product->description)
-                                            <div class="text-sm text-gray-500">{{ $item->product->description }}</div>
-                                        @endif
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <span
-                                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                            {{ $item->product->category->name }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        {{ $item->quantity }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        R$ {{ number_format($item->unit_price, 2, ',', '.') }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        R$ {{ number_format($item->subtotal, 2, ',', '.') }}
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Estatísticas da Venda -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-shopping-cart text-blue-600"></i>
+                        </div>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total de Itens</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ $sale->saleItems->sum('quantity') }}</dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
 
-            <!-- Resumo -->
-            <div class="bg-gray-50 rounded-lg p-6">
-                <div class="flex justify-between items-center">
-                    <span class="text-lg font-medium text-gray-900">Total da Venda</span>
-                    <span class="text-3xl font-bold text-green-600">R$
-                        {{ number_format($sale->total_amount, 2, ',', '.') }}</span>
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-box text-green-600"></i>
+                        </div>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Produtos Diferentes</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ $sale->saleItems->count() }}</dd>
+                        </dl>
+                    </div>
                 </div>
             </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-purple-600"></i>
+                        </div>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Ticket Médio</dt>
+                            <dd class="text-lg font-medium text-gray-900">R$ {{ number_format($sale->total_amount / $sale->saleItems->sum('quantity'), 2, ',', '.') }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clock text-orange-600"></i>
+                        </div>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Horário</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ $sale->sale_date->format('H:i') }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumo Final -->
+        <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl shadow-lg border border-green-200 p-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold text-gray-900 mb-2">Resumo da Venda</h3>
+                <div class="text-4xl font-bold text-green-600 mb-4">R$ {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                <div class="text-gray-600">
+                    <p class="mb-2">{{ $sale->saleItems->sum('quantity') }} itens vendidos</p>
+                    <p>{{ $sale->saleItems->count() }} produtos diferentes</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botões de Ação -->
+        <div class="mt-8 flex items-center justify-center space-x-4">
+            <a href="{{ route('sales.index') }}" 
+               class="inline-flex items-center px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-xl shadow-sm hover:bg-gray-50 transition-all duration-200">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Voltar à Lista
+            </a>
+            
+            <a href="{{ route('sales.create') }}" 
+               class="inline-flex items-center px-6 py-3 bg-green-600 text-white font-medium rounded-xl shadow-lg hover:bg-green-700 transform hover:scale-105 transition-all duration-300">
+                <i class="fas fa-plus mr-2"></i>
+                Nova Venda
+            </a>
         </div>
     </div>
+</div>
 @endsection
