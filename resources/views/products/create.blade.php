@@ -3,87 +3,152 @@
 @section('title', 'Novo Produto - Sistema de Vendas')
 
 @section('content')
-<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="sm:flex sm:items-center">
-        <div class="sm:flex-auto">
-            <h1 class="text-2xl font-semibold text-gray-900">Novo Produto</h1>
-            <p class="mt-2 text-sm text-gray-700">Crie um novo produto para a lanchonete</p>
-        </div>
+<div class="px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="mb-8 text-center">
+        <h1 class="text-4xl font-bold text-gray-900 mb-2">Novo Produto</h1>
+        <p class="text-lg text-gray-600">Adicione um novo produto ao catálogo</p>
     </div>
 
-    <div class="mt-8">
-        <form action="{{ route('products.store') }}" method="POST">
-            @csrf
+    <!-- Formulário -->
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+            <div class="bg-gray-900 px-6 py-4">
+                <h3 class="text-white font-semibold text-lg">Informações do Produto</h3>
+            </div>
             
-            <div class="space-y-6">
+            <form action="{{ route('products.store') }}" method="POST" class="p-6 space-y-6">
+                @csrf
+                
+                <!-- Nome do Produto -->
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700">Nome do Produto</label>
-                    <input type="text" name="name" id="name" value="{{ old('name') }}" required
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm @error('name') border-red-300 @enderror">
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-box mr-2 text-gray-500"></i>
+                        Nome do Produto *
+                    </label>
+                    <input type="text" 
+                           name="name" 
+                           id="name" 
+                           value="{{ old('name') }}"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200 @error('name') border-red-500 @enderror"
+                           placeholder="Ex: X-Burger Especial"
+                           required>
                     @error('name')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
+                <!-- Descrição -->
                 <div>
-                    <label for="category_id" class="block text-sm font-medium text-gray-700">Categoria</label>
-                    <select name="category_id" id="category_id" required
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm @error('category_id') border-red-300 @enderror">
-                        <option value="">Selecione uma categoria</option>
-                        @foreach($categories as $category)
-                            <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                {{ $category->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    @error('category_id')
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-align-left mr-2 text-gray-500"></i>
+                        Descrição
+                    </label>
+                    <textarea name="description" 
+                              id="description" 
+                              rows="3"
+                              class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200 @error('description') border-red-500 @enderror"
+                              placeholder="Descreva os ingredientes ou características do produto...">{{ old('description') }}</textarea>
+                    @error('description')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
+                <!-- Categoria -->
                 <div>
-                    <label for="price" class="block text-sm font-medium text-gray-700">Preço</label>
-                    <div class="mt-1 relative rounded-md shadow-sm">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span class="text-gray-500 sm:text-sm">R$</span>
-                        </div>
-                        <input type="number" name="price" id="price" value="{{ old('price') }}" step="0.01" min="0" required
-                            class="pl-12 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm @error('price') border-red-300 @enderror">
+                    <label for="category" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-tags mr-2 text-gray-500"></i>
+                        Categoria *
+                    </label>
+                    <select name="category" 
+                            id="category"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200 @error('category') border-red-500 @enderror"
+                            required>
+                        <option value="">Selecione uma categoria</option>
+                        @foreach($categories as $key => $category)
+                            <option value="{{ $key }}" {{ old('category') == $key ? 'selected' : '' }}>
+                                {{ $category }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('category')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Preço -->
+                <div>
+                    <label for="price" class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-dollar-sign mr-2 text-gray-500"></i>
+                        Preço *
+                    </label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">R$</span>
+                        <input type="number" 
+                               name="price" 
+                               id="price" 
+                               value="{{ old('price') }}"
+                               step="0.01" 
+                               min="0"
+                               class="w-full pl-12 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200 @error('price') border-red-500 @enderror"
+                               placeholder="0,00"
+                               required>
                     </div>
                     @error('price')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700">Descrição</label>
-                    <textarea name="description" id="description" rows="3"
-                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm @error('description') border-red-300 @enderror">{{ old('description') }}</textarea>
-                    @error('description')
-                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
+                <!-- Status -->
                 <div class="flex items-center">
-                    <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }}
-                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
-                    <label for="is_active" class="ml-2 block text-sm text-gray-900">
+                    <input type="checkbox" 
+                           name="is_active" 
+                           id="is_active" 
+                           value="1"
+                           {{ old('is_active', true) ? 'checked' : '' }}
+                           class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300 rounded">
+                    <label for="is_active" class="ml-2 block text-sm text-gray-700">
+                        <i class="fas fa-check-circle mr-2 text-green-500"></i>
                         Produto ativo
                     </label>
                 </div>
 
-                <div class="flex justify-end space-x-3">
+                <!-- Botões -->
+                <div class="flex items-center justify-between pt-6 border-t border-gray-200">
                     <a href="{{ route('products.index') }}" 
-                        class="bg-white py-2 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                        Cancelar
+                       class="inline-flex items-center px-6 py-3 border border-gray-300 text-gray-700 font-medium rounded-xl shadow-sm hover:bg-gray-50 transition-all duration-200">
+                        <i class="fas fa-arrow-left mr-2"></i>
+                        Voltar
                     </a>
+                    
                     <button type="submit" 
-                        class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                            class="inline-flex items-center px-6 py-3 bg-gray-900 text-white font-medium rounded-xl shadow-lg hover:bg-gray-800 transform hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-save mr-2"></i>
                         Criar Produto
                     </button>
                 </div>
+            </form>
+        </div>
+
+        <!-- Dicas -->
+        <div class="mt-6 bg-blue-50 border border-blue-200 rounded-xl p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-lightbulb text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-800">Dicas para um bom produto</h3>
+                    <div class="mt-2 text-sm text-blue-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Use nomes descritivos e atrativos</li>
+                            <li>Descreva os ingredientes principais</li>
+                            <li>Defina preços competitivos</li>
+                            <li>Organize por categorias lógicas</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 @endsection
