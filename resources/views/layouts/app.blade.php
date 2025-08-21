@@ -6,55 +6,109 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Sistema de Vendas - Lanchonete')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 
-<body class="bg-gray-50 font-sans">
+<body class="bg-gray-50 font-sans min-h-screen">
     <!-- Navigation -->
-    <nav class="bg-white shadow-lg border-b border-gray-200">
+    <nav class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex">
-                    <div class="flex-shrink-0 flex items-center">
-                        <h1 class="text-xl font-bold text-gray-900">🍔 Lanchonete</h1>
+            <div class="flex justify-between h-20">
+                <!-- Logo e Nome -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center space-x-3">
+                        <div class="bg-gray-900 p-3 rounded-full shadow-lg transform hover:scale-110 transition-transform duration-300">
+                            <i class="fas fa-hamburger text-2xl text-white"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Lanchonete</h1>
+                            <p class="text-gray-500 text-sm -mt-1">Sistema de Vendas</p>
+                        </div>
                     </div>
-                    <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
-                        <a href="{{ route('dashboard') }}"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('categories.index') }}"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Categorias
-                        </a>
-                        <a href="{{ route('products.index') }}"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Produtos
-                        </a>
-                        <a href="{{ route('sales.index') }}"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Vendas
-                        </a>
-                        <a href="{{ route('reports.index') }}"
-                            class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
-                            Relatórios
-                        </a>
-                    </div>
+                </div>
+
+                <!-- Menu Principal -->
+                <div class="hidden lg:flex items-center space-x-1">
+                    <a href="{{ route('dashboard') }}"
+                        class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-chart-line mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Dashboard
+                    </a>
+                    
+                    <a href="{{ route('categories.index') }}"
+                        class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-tags mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Categorias
+                    </a>
+                    
+                    <a href="{{ route('products.index') }}"
+                        class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-box mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Produtos
+                    </a>
+                    
+                    <a href="{{ route('sales.index') }}"
+                        class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-shopping-cart mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Vendas
+                    </a>
+                    
+                    <a href="{{ route('reports.index') }}"
+                        class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
+                        <i class="fas fa-chart-bar mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Relatórios
+                    </a>
+                </div>
+
+                <!-- Menu Mobile -->
+                <div class="lg:hidden flex items-center">
+                    <button id="mobile-menu-button" class="text-gray-700 hover:text-gray-900 transition-colors duration-300">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Mobile Expandido -->
+            <div id="mobile-menu" class="lg:hidden hidden pb-4">
+                <div class="space-y-2">
+                    <a href="{{ route('dashboard') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                        <i class="fas fa-chart-line mr-3"></i>Dashboard
+                    </a>
+                    <a href="{{ route('categories.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                        <i class="fas fa-tags mr-3"></i>Categorias
+                    </a>
+                    <a href="{{ route('products.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                        <i class="fas fa-box mr-3"></i>Produtos
+                    </a>
+                    <a href="{{ route('sales.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                        <i class="fas fa-shopping-cart mr-3"></i>Vendas
+                    </a>
+                    <a href="{{ route('reports.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                        <i class="fas fa-chart-bar mr-3"></i>Relatórios
+                    </a>
                 </div>
             </div>
         </div>
     </nav>
 
     <!-- Page Content -->
-    <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <main class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         @if (session('success'))
-            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
-                {{ session('success') }}
+            <div class="mb-6 bg-green-50 border border-green-200 text-green-800 px-6 py-4 rounded-lg shadow-sm">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-3 text-xl text-green-600"></i>
+                    <span class="font-medium">{{ session('success') }}</span>
+                </div>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                {{ session('error') }}
+            <div class="mb-6 bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg shadow-sm">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle mr-3 text-xl text-red-600"></i>
+                    <span class="font-medium">{{ session('error') }}</span>
+                </div>
             </div>
         @endif
 
@@ -62,13 +116,41 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 mt-12">
-        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-            <p class="text-center text-gray-500 text-sm">
-                Sistema de Vendas - Lanchonete &copy; {{ date('Y') }}
-            </p>
+    <footer class="bg-gray-900 text-white mt-16">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex justify-center items-center space-x-4 mb-4">
+                    <i class="fas fa-hamburger text-2xl text-gray-400"></i>
+                    <h3 class="text-xl font-bold">Lanchonete</h3>
+                </div>
+                <p class="text-gray-400 mb-4">Sistema de Vendas Profissional</p>
+                <div class="flex justify-center space-x-6 text-gray-500">
+                    <a href="#" class="hover:text-gray-300 transition-colors duration-300">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-gray-300 transition-colors duration-300">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </a>
+                    <a href="#" class="hover:text-gray-300 transition-colors duration-300">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </a>
+                </div>
+                <div class="border-t border-gray-800 mt-6 pt-6">
+                    <p class="text-gray-400 text-sm">
+                        &copy; {{ date('Y') }} Sistema de Vendas - Lanchonete. Todos os direitos reservados.
+                    </p>
+                </div>
+            </div>
         </div>
     </footer>
+
+    <!-- JavaScript para menu mobile -->
+    <script>
+        document.getElementById('mobile-menu-button').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
 </body>
 
 </html>
