@@ -18,7 +18,8 @@
                 <!-- Logo e Nome -->
                 <div class="flex items-center">
                     <div class="flex-shrink-0 flex items-center space-x-3">
-                        <div class="bg-gray-900 p-3 rounded-full shadow-lg transform hover:scale-110 transition-transform duration-300">
+                        <div
+                            class="bg-gray-900 p-3 rounded-full shadow-lg transform hover:scale-110 transition-transform duration-300">
                             <i class="fas fa-hamburger text-2xl text-white"></i>
                         </div>
                         <div>
@@ -35,25 +36,26 @@
                         <i class="fas fa-chart-line mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Dashboard
                     </a>
-                    
+
                     <a href="{{ route('categories.index') }}"
                         class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
                         <i class="fas fa-tags mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Categorias
                     </a>
-                    
+
                     <a href="{{ route('products.index') }}"
                         class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
                         <i class="fas fa-box mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Produtos
                     </a>
-                    
+
                     <a href="{{ route('sales.index') }}"
                         class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
-                        <i class="fas fa-shopping-cart mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        <i
+                            class="fas fa-shopping-cart mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Vendas
                     </a>
-                    
+
                     <a href="{{ route('reports.index') }}"
                         class="group relative px-6 py-3 text-gray-700 font-medium rounded-xl transition-all duration-300 hover:bg-gray-900 hover:text-white hover:shadow-lg transform hover:-translate-y-1">
                         <i class="fas fa-chart-bar mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
@@ -63,28 +65,34 @@
 
                 <!-- Menu Mobile -->
                 <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-button" class="text-gray-700 hover:text-gray-900 transition-colors duration-300">
+                    <button id="mobile-menu-button"
+                        class="text-gray-700 hover:text-gray-900 transition-colors duration-300">
                         <i class="fas fa-bars text-2xl"></i>
                     </button>
                 </div>
             </div>
 
             <!-- Menu Mobile Expandido -->
-            <div id="mobile-menu" class="lg:hidden hidden pb-4">
+            <div id="mobile-menu" class="lg:hidden hidden pb-4 overflow-hidden">
                 <div class="space-y-2">
-                    <a href="{{ route('dashboard') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                    <a href="{{ route('dashboard') }}"
+                        class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:translate-x-2">
                         <i class="fas fa-chart-line mr-3"></i>Dashboard
                     </a>
-                    <a href="{{ route('categories.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                    <a href="{{ route('categories.index') }}"
+                        class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:translate-x-2">
                         <i class="fas fa-tags mr-3"></i>Categorias
                     </a>
-                    <a href="{{ route('products.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                    <a href="{{ route('products.index') }}"
+                        class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:translate-x-2">
                         <i class="fas fa-box mr-3"></i>Produtos
                     </a>
-                    <a href="{{ route('sales.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                    <a href="{{ route('sales.index') }}"
+                        class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:translate-x-2">
                         <i class="fas fa-shopping-cart mr-3"></i>Vendas
                     </a>
-                    <a href="{{ route('reports.index') }}" class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300">
+                    <a href="{{ route('reports.index') }}"
+                        class="block px-4 py-3 text-gray-700 font-medium rounded-lg hover:bg-gray-100 transition-all duration-300 transform hover:translate-x-2">
                         <i class="fas fa-chart-bar mr-3"></i>Relatórios
                     </a>
                 </div>
@@ -144,11 +152,60 @@
         </div>
     </footer>
 
-    <!-- JavaScript para menu mobile -->
+    <!-- JavaScript para menu mobile com animações -->
     <script>
         document.getElementById('mobile-menu-button').addEventListener('click', function() {
             const mobileMenu = document.getElementById('mobile-menu');
-            mobileMenu.classList.toggle('hidden');
+            const icon = this.querySelector('i');
+ 
+            if (mobileMenu.classList.contains('hidden')) {
+                // Mostrar menu
+                mobileMenu.classList.remove('hidden');
+                mobileMenu.classList.add('animate-slide-down');
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+ 
+                // Adicionar animação para cada item do menu
+                const menuItems = mobileMenu.querySelectorAll('a');
+                menuItems.forEach((item, index) => {
+                    item.style.opacity = '0';
+                    item.style.transform = 'translateX(-20px)';
+ 
+                    setTimeout(() => {
+                        item.style.transition = 'all 0.3s ease';
+                        item.style.opacity = '1';
+                        item.style.transform = 'translateX(0)';
+                    }, 100 + (index * 100));
+                });
+            } else {
+                // Esconder menu com animação
+                mobileMenu.classList.remove('animate-slide-down');
+                mobileMenu.classList.add('animate-slide-up');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+ 
+                // Animar cada item do menu para sair
+                const menuItems = mobileMenu.querySelectorAll('a');
+                menuItems.forEach((item, index) => {
+                    setTimeout(() => {
+                        item.style.transition = 'all 0.2s ease';
+                        item.style.opacity = '0';
+                        item.style.transform = 'translateX(-20px)';
+                    }, index * 50); // Mais rápido para sair
+                });
+ 
+                // Esconder o menu após a animação terminar
+                setTimeout(() => {
+                    mobileMenu.classList.add('hidden');
+                    mobileMenu.classList.remove('animate-slide-up');
+                    
+                    // Resetar estilos dos itens
+                    menuItems.forEach(item => {
+                        item.style.opacity = '';
+                        item.style.transform = '';
+                    });
+                }, 300); // Tempo da animação slide-up
+            }
         });
     </script>
 </body>
