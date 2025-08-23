@@ -8,7 +8,6 @@ use App\Models\Sale;
 use App\Models\SaleItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 
 class SaleController extends Controller
 {
@@ -61,7 +60,7 @@ class SaleController extends Controller
                 'total_amount' => $totalAmount,
                 'payment_method' => $request->payment_method,
                 'card_type' => $request->card_type,
-                'user_id' => Auth::check() ? Auth::id() : 1,
+                'user_id' => 1, // Usuário padrão do sistema
             ]);
 
             foreach ($request->items as $item) {

@@ -312,10 +312,6 @@
                     }
                 }
 
-                if (e.target.classList.contains('quantity-input')) {
-                    updateSubtotal(e.target.closest('.product-item'));
-                }
-
                 if (e.target.classList.contains('payment-method')) {
                     const cardTypeSection = document.getElementById('cardTypeSection');
                     if (e.target.value === 'cartao') {
@@ -323,6 +319,13 @@
                     } else {
                         cardTypeSection.classList.add('hidden');
                     }
+                }
+            });
+
+            // Atualizar preços em tempo real enquanto digita a quantidade
+            document.addEventListener('input', function(e) {
+                if (e.target.classList.contains('quantity-input')) {
+                    updateSubtotal(e.target.closest('.product-item'));
                 }
             });
 
