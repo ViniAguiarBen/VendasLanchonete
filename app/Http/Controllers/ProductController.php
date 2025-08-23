@@ -43,12 +43,15 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price_numeric' => 'required|numeric|min:0',
             'category' => 'required|string|in:' . implode(',', array_keys($this->categories)),
         ]);
 
         $data = $request->all();
         $data['is_active'] = $request->has('is_active');
+
+        // Usar o valor numérico do campo hidden
+        $data['price'] = $request->input('price_numeric');
 
         Product::create($data);
 
@@ -81,12 +84,15 @@ class ProductController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
+            'price_numeric' => 'required|numeric|min:0',
             'category' => 'required|string|in:' . implode(',', array_keys($this->categories)),
         ]);
-
+        dd($request->all());
         $data = $request->all();
         $data['is_active'] = $request->has('is_active');
+
+        // Usar o valor numérico do campo hidden
+        $data['price'] = $request->input('price_numeric');
 
         $product->update($data);
 
