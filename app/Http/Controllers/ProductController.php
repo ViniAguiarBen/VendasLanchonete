@@ -87,7 +87,7 @@ class ProductController extends Controller
             'price_numeric' => 'required|numeric|min:0',
             'category' => 'required|string|in:' . implode(',', array_keys($this->categories)),
         ]);
-        dd($request->all());
+
         $data = $request->all();
         $data['is_active'] = $request->has('is_active');
 

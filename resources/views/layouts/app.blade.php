@@ -36,19 +36,30 @@
                         <i class="fas fa-chart-line mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Dashboard
                     </a>
-                    
+
                     <a href="{{ route('products.index') }}"
                         class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('products.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
                         <i class="fas fa-box mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Produtos
                     </a>
-                    
+
                     <a href="{{ route('sales.index') }}"
                         class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('sales.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
                         <i
                             class="fas fa-shopping-cart mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Vendas
-                    </a>                            
+                    </a>
+
+                    <!-- Botão de Logout -->
+                    <form action="{{ route('simple.auth.logout') }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit"
+                            class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 text-red-600 hover:bg-red-600 hover:text-white hover:shadow-lg">
+                            <i
+                                class="fas fa-sign-out-alt mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                            Sair
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Menu Mobile -->
@@ -75,6 +86,15 @@
                         class="block px-4 py-3 font-medium rounded-lg transition-all duration-300 transform hover:translate-x-2 {{ request()->routeIs('sales.*') ? 'bg-gray-900 text-white' : 'text-gray-700 hover:bg-gray-100' }}">
                         <i class="fas fa-shopping-cart mr-3"></i>Vendas
                     </a>
+
+                    <!-- Botão de Logout Mobile -->
+                    <form action="{{ route('simple.auth.logout') }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            class="w-full text-left px-4 py-3 font-medium rounded-lg transition-all duration-300 transform hover:translate-x-2 text-red-600 hover:bg-red-50 hover:text-red-700">
+                            <i class="fas fa-sign-out-alt mr-3"></i>Sair
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -137,20 +157,20 @@
         document.getElementById('mobile-menu-button').addEventListener('click', function() {
             const mobileMenu = document.getElementById('mobile-menu');
             const icon = this.querySelector('i');
- 
+
             if (mobileMenu.classList.contains('hidden')) {
                 // Mostrar menu
                 mobileMenu.classList.remove('hidden');
                 mobileMenu.classList.add('animate-slide-down');
                 icon.classList.remove('fa-bars');
                 icon.classList.add('fa-times');
- 
+
                 // Adicionar animação para cada item do menu
                 const menuItems = mobileMenu.querySelectorAll('a');
                 menuItems.forEach((item, index) => {
                     item.style.opacity = '0';
                     item.style.transform = 'translateX(-20px)';
- 
+
                     setTimeout(() => {
                         item.style.transition = 'all 0.3s ease';
                         item.style.opacity = '1';
@@ -163,7 +183,7 @@
                 mobileMenu.classList.add('animate-slide-up');
                 icon.classList.remove('fa-times');
                 icon.classList.add('fa-bars');
- 
+
                 // Animar cada item do menu para sair
                 const menuItems = mobileMenu.querySelectorAll('a');
                 menuItems.forEach((item, index) => {
@@ -173,12 +193,12 @@
                         item.style.transform = 'translateX(-20px)';
                     }, index * 50); // Mais rápido para sair
                 });
- 
+
                 // Esconder o menu após a animação terminar
                 setTimeout(() => {
                     mobileMenu.classList.add('hidden');
                     mobileMenu.classList.remove('animate-slide-up');
-                    
+
                     // Resetar estilos dos itens
                     menuItems.forEach(item => {
                         item.style.opacity = '';
