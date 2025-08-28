@@ -97,6 +97,17 @@
 
                             <div class="p-6">
                                 <div class="space-y-6">
+                                    <!-- Comunidade de Vida -->
+                                    <div>
+                                        <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200">
+                                            <input type="checkbox" name="is_community_member" value="1" class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                            <span class="ml-3">
+                                                <span class="text-sm font-medium text-gray-900">Cliente da Comunidade de Vida</span>
+                                                <p class="text-xs text-gray-500">Aplica 30% de desconto no total</p>
+                                            </span>
+                                        </label>
+                                    </div>
+
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-4">Método de
                                             Pagamento</label>
@@ -365,6 +376,7 @@
                 let totalItems = 0;
                 let totalAmount = 0;
                 let totalProducts = 0;
+                const isCommunityMember = document.querySelector('input[name="is_community_member"]')?.checked ?? false;
 
                 productItems.forEach(item => {
                     const quantity = parseInt(item.querySelector('.quantity-input').value) || 0;
@@ -375,6 +387,10 @@
                     totalItems += quantity;
                     totalAmount += subtotal;
                 });
+
+                if (isCommunityMember) {
+                    totalAmount = totalAmount * 0.7;
+                }
 
                 document.getElementById('totalItems').textContent = totalItems;
                 document.getElementById('totalProducts').textContent = totalProducts;
@@ -446,6 +462,13 @@
                         alert('Selecione o tipo de cartão.');
                         return;
                     }
+                }
+            });
+
+            // Atualizar total quando marcar/desmarcar Comunidade de Vida
+            document.addEventListener('change', function(e) {
+                if (e.target.name === 'is_community_member') {
+                    updateTotals();
                 }
             });
         });

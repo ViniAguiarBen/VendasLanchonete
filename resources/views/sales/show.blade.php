@@ -81,9 +81,14 @@
                     <!-- Coluna 3: Total -->
                     <div class="space-y-4">
                         <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200">
-                            <div class="text-center">
-                                <div class="text-sm text-gray-600 mb-1">Total da Venda</div>
+                            <div class="text-center space-y-2">
+                                <div class="text-sm text-gray-600">Total da Venda</div>
                                 <div class="text-3xl font-bold text-green-600">R$ {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                                @if($sale->is_community_member)
+                                    <div class="text-xs text-emerald-800 bg-emerald-100 inline-flex items-center px-2 py-1 rounded border border-emerald-200">
+                                        <i class="fas fa-users mr-1"></i> Desconto Comunidade de Vida aplicado (30%)
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -235,6 +240,11 @@
             <div class="text-center">
                 <h3 class="text-2xl font-bold text-gray-900 mb-2">Resumo da Venda</h3>
                 <div class="text-4xl font-bold text-green-600 mb-4">R$ {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                @if($sale->is_community_member)
+                    <div class="text-sm text-emerald-800">
+                        Valor com 30% de desconto para Comunidade de Vida
+                    </div>
+                @endif
                 <div class="text-gray-600">
                     <p class="mb-2">{{ $sale->saleItems->sum('quantity') }} itens vendidos</p>
                     <p>{{ $sale->saleItems->count() }} produtos diferentes</p>

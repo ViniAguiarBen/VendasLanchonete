@@ -44,6 +44,7 @@ class SaleController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
             'payment_method' => 'required|in:dinheiro,cartao,pix',
             'card_type' => 'required_if:payment_method,cartao|in:credito,debito',
+            'is_community_member' => 'nullable|boolean',
         ]);
 
         try {
@@ -55,11 +56,18 @@ class SaleController extends Controller
                 $totalAmount += $product->price * $item['quantity'];
             }
 
+            $isCommunityMember = (bool) $request->boolean('is_community_member');
+
+            if ($isCommunityMember) {
+                $totalAmount = round($totalAmount * 0.7, 2);
+            }
+
             $sale = Sale::create([
                 'sale_date' => now(),
                 'total_amount' => $totalAmount,
                 'payment_method' => $request->payment_method,
                 'card_type' => $request->card_type,
+                'is_community_member' => $isCommunityMember,
                 'user_id' => 1, // Usuário padrão do sistema
             ]);
 

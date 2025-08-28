@@ -17,11 +17,13 @@ class Sale extends Model
         'payment_method',
         'card_type',
         'user_id',
+        'is_community_member',
     ];
 
     protected $casts = [
         'sale_date' => 'datetime',
         'total_amount' => 'decimal:2',
+        'is_community_member' => 'boolean',
     ];
 
     public function user(): BelongsTo

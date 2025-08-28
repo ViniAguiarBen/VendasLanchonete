@@ -176,8 +176,14 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-lg font-bold text-gray-900">R$
-                                            {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                                        <div class="flex items-center space-x-2">
+                                            @if($sale->is_community_member)
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                    <i class="fas fa-users mr-1"></i> Comunidade (30% off)
+                                                </span>
+                                            @endif
+                                            <div class="text-lg font-bold text-gray-900">R$ {{ number_format($sale->total_amount, 2, ',', '.') }}</div>
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                         <a href="{{ route('sales.show', $sale) }}"
