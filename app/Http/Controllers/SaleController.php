@@ -116,7 +116,23 @@ class SaleController extends Controller
      */
     public function destroy(Sale $sale)
     {
-        return redirect()->route('sales.index')
-            ->with('error', 'Não é possível excluir vendas já registradas!');
+        try {
+            DB::beginTransaction();
+
+            // Exclui itens da venda explicitamente (além do onDelete('cascade')) para garantir integridade
+            $sale->saleItems()->delete();
+
+            // Exclui a venda
+            $sale->delete();
+
+            DB::commit();
+
+            return redirect()->route('sales.index')
+                ->with('success', 'Venda excluída com sucesso!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->route('sales.index')
+                ->with('error', 'Erro ao excluir venda');
+        }
     }
 }

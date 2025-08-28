@@ -255,6 +255,15 @@
                 <i class="fas fa-plus mr-2"></i>
                 Nova Venda
             </a>
+
+            <form action="{{ route('sales.destroy', $sale) }}" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir esta venda? Esta ação é irreversível.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="inline-flex items-center px-6 py-3 bg-red-600 text-white font-medium rounded-xl shadow-lg hover:bg-red-700 transform hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-trash mr-2"></i>
+                    Excluir Venda
+                </button>
+            </form>
         </div>
     </div>
 </div>
