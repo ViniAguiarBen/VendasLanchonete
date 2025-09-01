@@ -29,7 +29,7 @@ class SimpleAuthController extends Controller
         ]);
 
         // Verificar se a senha está correta
-        if ($request->password === '1980') {
+        if ($request->password === '8280') {
             // Criar sessão de autenticação
             session(['simple_auth_verified' => true]);
 
