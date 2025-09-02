@@ -159,9 +159,9 @@
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-4">Método de
                                             Pagamento</label>
-                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-1">
                                             <label
-                                                class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
+                                                class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
                                                 <input type="radio" name="payment_method" value="dinheiro"
                                                     class="payment-method h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300"
                                                     required>
@@ -175,7 +175,7 @@
                                             </label>
 
                                             <label
-                                                class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
+                                                class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
                                                 <input type="radio" name="payment_method" value="cartao"
                                                     class="payment-method h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
                                                 <div class="ml-3">
@@ -188,7 +188,7 @@
                                             </label>
 
                                             <label
-                                                class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
+                                                class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
                                                 <input type="radio" name="payment_method" value="pix"
                                                     class="payment-method h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
                                                 <div class="ml-3">
@@ -235,25 +235,6 @@
                                 </div>
                             </div>
                         </div>
-
-                        <!-- Dicas -->
-                        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                            <div class="flex">
-                                <div class="flex-shrink-0">
-                                    <i class="fas fa-lightbulb text-blue-400"></i>
-                                </div>
-                                <div class="ml-3">
-                                    <h3 class="text-sm font-medium text-blue-800">Dicas para uma boa venda</h3>
-                                    <div class="mt-2 text-sm text-blue-700">
-                                        <ul class="list-disc list-inside space-y-1">
-                                            <li>Verifique os produtos selecionados</li>
-                                            <li>Confirme a forma de pagamento</li>
-                                            <li>Revise o total antes de finalizar</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </form>
@@ -276,7 +257,8 @@
             border: 1px solid #D1D5DB;
             border-radius: 0.75rem;
             background-color: #FFFFFF;
-            min-height: auto;
+            min-height: 3.5rem;
+            /* ~ h-14 para casar com outros campos */
         }
 
         .choices.is-focused .choices__inner,
@@ -357,13 +339,29 @@
             }
 
             function decorateWithChoices(selectElement) {
-                if (!selectElement || selectElement._choicesInstance) return;
+                if (!selectElement) return;
+                // Limpeza de marcas herdadas de clones
+                try {
+                    selectElement.removeAttribute('data-choice');
+                } catch (_) {}
+                selectElement.classList.remove('choices__input');
+                // Destruir instância anterior se existir
+                if (selectElement._choicesInstance && typeof selectElement._choicesInstance.destroy ===
+                    'function') {
+                    try {
+                        selectElement._choicesInstance.destroy();
+                    } catch (_) {}
+                    selectElement._choicesInstance = null;
+                }
                 const instance = new Choices(selectElement, {
                     searchEnabled: true,
                     shouldSort: false,
                     itemSelectText: '',
                     position: 'bottom',
                     allowHTML: false,
+                    placeholder: true,
+                    placeholderValue: 'Selecione um produto',
+                    searchPlaceholderValue: 'Digite para filtrar...'
                 });
                 selectElement._choicesInstance = instance;
             }
@@ -510,7 +508,17 @@
                     if (innerSelect) {
                         clonedChoicesWrapper.parentNode.replaceChild(innerSelect, clonedChoicesWrapper);
                         innerSelect.removeAttribute('hidden');
+                        innerSelect.removeAttribute('aria-hidden');
+                        innerSelect.removeAttribute('tabindex');
+                        innerSelect.removeAttribute('data-choice');
+                        innerSelect.classList.remove('choices__input');
                         innerSelect.style.display = '';
+                        // Garantir que não há referência antiga de instância
+                        try {
+                            delete innerSelect._choicesInstance;
+                        } catch (_) {
+                            innerSelect._choicesInstance = null;
+                        }
                     }
                 }
 
@@ -518,10 +526,13 @@
                 newSelect.name = `items[${productIndex}][product_id]`;
                 productItem.querySelector('.quantity-input').name = `items[${productIndex}][quantity]`;
 
+                // Anexar ao DOM antes de inicializar Choices para garantir cálculo correto de tamanho
+                const container = document.getElementById('productsContainer');
+                container.appendChild(productItem);
+
+                // Popular e decorar select após anexar
                 populateProductSelect(newSelect);
                 decorateWithChoices(newSelect);
-
-                document.getElementById('productsContainer').appendChild(productItem);
             });
 
             document.addEventListener('click', function(e) {
