@@ -1,6 +1,17 @@
 @props(['paginator'])
 
 @if ($paginator->hasPages())
+    @php
+        // Garante que $elements exista quando o componente é incluído diretamente
+        $window = \Illuminate\Pagination\UrlWindow::make($paginator);
+        $elements = array_filter([
+            $window['first'],
+            is_array($window['slider']) ? '...' : null,
+            $window['slider'],
+            is_array($window['last']) ? '...' : null,
+            $window['last'],
+        ]);
+    @endphp
     <nav role="navigation" aria-label="Paginação" class="flex items-center justify-between">
         <div class="flex-1 flex items-center justify-between">
             <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between w-full">
