@@ -141,7 +141,7 @@
                 <div class="ml-5 w-0 flex-1">
                     <dl>
                         <dt class="text-sm font-medium text-gray-500 truncate">Total de Produtos</dt>
-                        <dd class="text-lg font-medium text-gray-900">{{ $products->count() }}</dd>
+                        <dd class="text-lg font-medium text-gray-900">{{ $products->total() }}</dd>
                     </dl>
                 </div>
             </div>
@@ -157,7 +157,7 @@
                 <div class="ml-5 w-0 flex-1">
                     <dl>
                         <dt class="text-sm font-medium text-gray-500 truncate">Produtos Ativos</dt>
-                        <dd class="text-lg font-medium text-gray-900">{{ $products->where('is_active', true)->count() }}</dd>
+                        <dd class="text-lg font-medium text-gray-900">{{ $products->getCollection()->where('is_active', true)->count() }}</dd>
                     </dl>
                 </div>
             </div>
@@ -179,5 +179,13 @@
             </div>
         </div>
     </div>
+    @if ($products->hasPages())
+        <div class="mt-8 flex justify-center">
+            <div class="bg-white rounded-xl shadow-lg border border-gray-100 px-4 py-3">
+                @include('components.pagination', ['paginator' => $products])
+            </div>
+        </div>
+    @endif
+
 </div>
 @endsection

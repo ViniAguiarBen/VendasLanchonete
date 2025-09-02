@@ -22,7 +22,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::orderBy('name')->get();
+        $products = Product::orderBy('name')->paginate(20);
         return view('products.index', compact('products'));
     }
 
