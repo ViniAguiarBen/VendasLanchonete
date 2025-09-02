@@ -42,19 +42,32 @@
                             <th class="px-4 py-2 text-left font-medium text-gray-700">Data</th>
                             <th class="px-4 py-2 text-right font-medium text-gray-700">Vendas</th>
                             <th class="px-4 py-2 text-right font-medium text-gray-700">Faturamento</th>
+                            <th class="px-2 py-2"></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($daily as $row)
-                            <tr>
-                                <td class="px-4 py-2">{{ \Carbon\Carbon::parse($row->date)->format('d/m/Y') }}</td>
+                            @php
+                                $d = \Carbon\Carbon::parse($row->date);
+                                $qs = http_build_query([
+                                    'start_date' => $d->toDateString(),
+                                    'end_date' => $d->toDateString(),
+                                ]);
+                                $url = route('sales.index') . '?' . $qs;
+                            @endphp
+                            <tr class="hover:bg-gray-100 cursor-pointer transition group"
+                                onclick="window.location='{{ $url }}'">
+                                <td class="px-4 py-2">{{ $d->format('d/m/Y') }}</td>
                                 <td class="px-4 py-2 text-right">{{ $row->num_sales }}</td>
                                 <td class="px-4 py-2 text-right">R$
                                     {{ number_format((float) $row->total_amount, 2, ',', '.') }}</td>
+                                <td class="px-2 py-2 text-right">
+                                    <i class="fas fa-chevron-right text-gray-300 group-hover:text-gray-500 transition"></i>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="px-4 py-6 text-center text-gray-500">Nenhum dado para o período.
+                                <td colspan="4" class="px-4 py-6 text-center text-gray-500">Nenhum dado para o período.
                                 </td>
                             </tr>
                         @endforelse

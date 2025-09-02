@@ -10,6 +10,28 @@
             <p class="text-lg text-gray-600">Histórico de todas as vendas realizadas</p>
         </div>
 
+        @if (!empty($start) && !empty($end))
+            <div class="mb-6">
+                <div
+                    class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg">
+                    <div class="mb-2 sm:mb-0">
+                        <span
+                            class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-800 border border-yellow-200">
+                            <i class="fas fa-filter mr-2"></i>
+                            Filtrando por período:
+                            <span class="ml-2 font-semibold">{{ \Carbon\Carbon::parse($start)->format('d/m/Y') }}</span>
+                            <span class="mx-1">até</span>
+                            <span class="font-semibold">{{ \Carbon\Carbon::parse($end)->format('d/m/Y') }}</span>
+                        </span>
+                    </div>
+                    <a href="{{ route('sales.index') }}"
+                        class="inline-flex items-center px-3 py-2 text-sm font-medium rounded-md text-yellow-900 bg-yellow-100 hover:bg-yellow-200 border border-yellow-200 transition">
+                        <i class="fas fa-times mr-2"></i> Limpar filtro
+                    </a>
+                </div>
+            </div>
+        @endif
+
         <!-- Botão Nova Venda -->
         <div class="mb-6 text-center">
             <a href="{{ route('sales.create') }}"

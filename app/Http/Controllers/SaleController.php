@@ -14,13 +14,23 @@ class SaleController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $sales = Sale::with(['user', 'saleItems.product'])
-            ->orderBy('sale_date', 'desc')
-            ->paginate(20);
+        $query = Sale::with(['user', 'saleItems.product'])
+            ->orderBy('sale_date', 'desc');
 
-        return view('sales.index', compact('sales'));
+        $start = $request->input('start_date');
+        $end = $request->input('end_date');
+        if ($start && $end) {
+            $query->whereBetween('sale_date', [
+                \Carbon\Carbon::parse($start)->startOfDay(),
+                \Carbon\Carbon::parse($end)->endOfDay(),
+            ]);
+        }
+
+        $sales = $query->paginate(20)->withQueryString();
+
+        return view('sales.index', compact('sales', 'start', 'end'));
     }
 
     /**
