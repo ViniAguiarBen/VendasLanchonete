@@ -20,3 +20,4 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard
 
 Route::resource('products', ProductController::class)->middleware('simple.auth');
 Route::resource('sales', SaleController::class)->middleware('simple.auth');
+Route::get('/reports', [ReportController::class, 'index'])->name('reports.index')->middleware('simple.auth');
