@@ -14,9 +14,9 @@
             <form action="{{ route('sales.store') }}" method="POST" id="saleForm">
                 @csrf
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
                     <!-- Coluna Esquerda - Produtos -->
-                    <div class="lg:col-span-2 space-y-6">
+                    <div class="lg:col-span-3 space-y-6">
                         <!-- Seleção de Produtos -->
                         <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
                             <div class="bg-gray-900 px-6 py-4">
@@ -30,13 +30,14 @@
                                 <div id="productsContainer">
                                     <div
                                         class="product-item border-2 border-dashed border-gray-200 rounded-xl p-6 mb-4 hover:border-gray-300 transition-colors duration-200">
+                                        <!-- Busca integrada no seletor de produto -->
                                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                                             <div class="col-span-2">
                                                 <label class="block text-sm font-medium text-gray-700 mb-2">
                                                     <i class="fas fa-box mr-2 text-gray-500"></i>
                                                     Produto
                                                 </label>
-                                                <select name="items[0][product_id]"
+                                                <select name="items[0][product_id]" title="Digite para filtrar"
                                                     class="product-select block w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200"
                                                     required>
                                                     <option value="">Selecione um produto</option>
@@ -48,9 +49,20 @@
                                                     <i class="fas fa-hashtag mr-2 text-gray-500"></i>
                                                     Quantidade
                                                 </label>
-                                                <input type="number" name="items[0][quantity]" min="1"
-                                                    value="1" required
-                                                    class="quantity-input block w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-gray-900 focus:border-transparent transition-all duration-200">
+                                                <div
+                                                    class="inline-flex items-stretch rounded-xl overflow-hidden border border-gray-300 h-14">
+                                                    <button type="button"
+                                                        class="qty-decrement px-4 text-gray-700 hover:bg-gray-50 h-full flex items-center justify-center">
+                                                        <i class="fas fa-minus"></i>
+                                                    </button>
+                                                    <input type="number" name="items[0][quantity]" min="1"
+                                                        value="1" required
+                                                        class="quantity-input w-12 text-center px-3 focus:outline-none focus:ring-0 border-0 h-full">
+                                                    <button type="button"
+                                                        class="qty-increment px-4 text-gray-700 hover:bg-gray-50 h-full flex items-center justify-center">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button>
+                                                </div>
                                             </div>
 
                                             <div>
@@ -59,7 +71,7 @@
                                                     Preço Unit.
                                                 </label>
                                                 <input type="text"
-                                                    class="unit-price block w-full px-4 py-3 border border-gray-300 rounded-xl bg-gray-50 text-gray-600"
+                                                    class="unit-price block w-full h-14 px-4 py-3 border border-gray-300 rounded-xl bg-gray-50 text-gray-600"
                                                     readonly>
                                             </div>
                                         </div>
@@ -86,28 +98,64 @@
                             </div>
                         </div>
 
-                        <!-- Forma de Pagamento -->
-                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
+
+                    </div>
+
+                    <!-- Coluna Direita - Resumo -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Resumo da Venda -->
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 sticky top-24">
                             <div class="bg-gray-900 px-6 py-4">
                                 <h3 class="text-white font-semibold text-lg">
-                                    <i class="fas fa-credit-card mr-2"></i>
-                                    Forma de Pagamento
+                                    <i class="fas fa-receipt mr-2"></i>
+                                    Resumo da Venda
                                 </h3>
                             </div>
 
                             <div class="p-6">
-                                <div class="space-y-6">
+                                <div class="space-y-4">
+                                    <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                                        <span class="text-gray-600">
+                                            <i class="fas fa-shopping-cart mr-2"></i>
+                                            Total de Itens:
+                                        </span>
+                                        <span id="totalItems" class="font-bold text-gray-900 text-lg">0</span>
+                                    </div>
+
+                                    <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                                        <span class="text-gray-600">
+                                            <i class="fas fa-box mr-2"></i>
+                                            Produtos:
+                                        </span>
+                                        <span id="totalProducts" class="font-medium text-gray-900">0</span>
+                                    </div>
+
+                                    <div class="flex justify-between items-center py-4">
+                                        <span class="text-lg font-medium text-gray-900">
+                                            <i class="fas fa-dollar-sign mr-2"></i>
+                                            Total da Venda:
+                                        </span>
+                                        <span id="totalAmount" class="text-2xl font-bold text-green-600">R$ 0,00</span>
+                                    </div>
+                                </div>
+
+                                <!-- Pagamento e Benefício -->
+                                <div class="mt-6 space-y-6">
                                     <!-- Comunidade de Vida -->
                                     <div>
-                                        <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200">
-                                            <input type="checkbox" name="is_community_member" value="1" class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                        <label
+                                            class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200">
+                                            <input type="checkbox" name="is_community_member" value="1"
+                                                class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
                                             <span class="ml-3">
-                                                <span class="text-sm font-medium text-gray-900">Cliente da Comunidade de Vida</span>
+                                                <span class="text-sm font-medium text-gray-900">Cliente da Comunidade de
+                                                    Vida</span>
                                                 <p class="text-xs text-gray-500">Aplica 30% de desconto no total</p>
                                             </span>
                                         </label>
                                     </div>
 
+                                    <!-- Forma de Pagamento -->
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-4">Método de
                                             Pagamento</label>
@@ -170,47 +218,6 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Coluna Direita - Resumo -->
-                    <div class="space-y-6">
-                        <!-- Resumo da Venda -->
-                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 sticky top-24">
-                            <div class="bg-gray-900 px-6 py-4">
-                                <h3 class="text-white font-semibold text-lg">
-                                    <i class="fas fa-receipt mr-2"></i>
-                                    Resumo da Venda
-                                </h3>
-                            </div>
-
-                            <div class="p-6">
-                                <div class="space-y-4">
-                                    <div class="flex justify-between items-center py-3 border-b border-gray-100">
-                                        <span class="text-gray-600">
-                                            <i class="fas fa-shopping-cart mr-2"></i>
-                                            Total de Itens:
-                                        </span>
-                                        <span id="totalItems" class="font-bold text-gray-900 text-lg">0</span>
-                                    </div>
-
-                                    <div class="flex justify-between items-center py-3 border-b border-gray-100">
-                                        <span class="text-gray-600">
-                                            <i class="fas fa-box mr-2"></i>
-                                            Produtos:
-                                        </span>
-                                        <span id="totalProducts" class="font-medium text-gray-900">0</span>
-                                    </div>
-
-                                    <div class="flex justify-between items-center py-4">
-                                        <span class="text-lg font-medium text-gray-900">
-                                            <i class="fas fa-dollar-sign mr-2"></i>
-                                            Total da Venda:
-                                        </span>
-                                        <span id="totalAmount" class="text-2xl font-bold text-green-600">R$ 0,00</span>
-                                    </div>
-                                </div>
 
                                 <!-- Botões de Ação -->
                                 <div class="mt-6 space-y-3">
@@ -253,22 +260,91 @@
         </div>
     </div>
 
+    <!-- Choices.js (select com busca) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/choices.js/public/assets/styles/choices.min.css" />
+    <style>
+        /* Estilo do Choices para combinar com Tailwind */
+        .choices {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .choices__inner {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border: 1px solid #D1D5DB;
+            border-radius: 0.75rem;
+            background-color: #FFFFFF;
+            min-height: auto;
+        }
+
+        .choices.is-focused .choices__inner,
+        .choices.is-open .choices__inner {
+            border-color: #111827;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+        }
+
+        .choices[data-type*="select-one"] .choices__inner {
+            padding-bottom: 0.75rem;
+        }
+
+        .choices__placeholder {
+            color: #9CA3AF;
+            opacity: 1;
+        }
+
+        .choices__list--single .choices__item {
+            font-size: 0.875rem;
+            color: #111827;
+        }
+
+        .choices__list--dropdown,
+        .choices__list[aria-expanded] {
+            border: 1px solid #D1D5DB;
+            border-radius: 0.75rem;
+            margin-top: 0.25rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .choices__list--dropdown .choices__input {
+            margin: 0.5rem;
+        }
+
+        .choices__input {
+            border: 1px solid #E5E7EB;
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            width: calc(100% - 1rem);
+        }
+
+        .choices__list--dropdown .choices__item--selectable,
+        .choices__list[aria-expanded] .choices__item--selectable {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .choices__list--dropdown .choices__item--selectable.is-highlighted,
+        .choices__list[aria-expanded] .choices__item--selectable.is-highlighted {
+            background-color: #F3F4F6;
+            color: #111827;
+        }
+
+        .choices[data-type*="select-one"]::after {
+            border-color: #9CA3AF transparent transparent;
+            right: 1rem;
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
+
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const products = @json($products);
             let productIndex = 0;
 
-            // Mapear produtos por categoria
-            const productsByCategory = {};
-            products.forEach(product => {
-                if (!productsByCategory[product.category]) {
-                    productsByCategory[product.category] = [];
-                }
-                productsByCategory[product.category].push(product);
-            });
-
-            // Popular produtos no select inicial
             function populateProductSelect(selectElement) {
+                if (!selectElement) return;
                 selectElement.innerHTML = '<option value="">Selecione um produto</option>';
                 products.forEach(product => {
                     const option = document.createElement('option');
@@ -280,36 +356,28 @@
                 });
             }
 
-            // Popular o select inicial
+            function decorateWithChoices(selectElement) {
+                if (!selectElement || selectElement._choicesInstance) return;
+                const instance = new Choices(selectElement, {
+                    searchEnabled: true,
+                    shouldSort: false,
+                    itemSelectText: '',
+                    position: 'bottom',
+                    allowHTML: false,
+                });
+                selectElement._choicesInstance = instance;
+            }
+
             const initialSelect = document.querySelector('.product-select');
             if (initialSelect) {
                 populateProductSelect(initialSelect);
+                decorateWithChoices(initialSelect);
             }
 
-            // Atualizar produtos quando categoria for selecionada
             document.addEventListener('change', function(e) {
-                if (e.target.classList.contains('category-select')) {
-                    const productSelect = e.target.closest('.product-item').querySelector(
-                    '.product-select');
-                    const category = e.target.value;
-
-                    productSelect.innerHTML = '<option value="">Selecione um produto</option>';
-
-                    if (category && productsByCategory[category]) {
-                        productsByCategory[category].forEach(product => {
-                            const option = document.createElement('option');
-                            option.value = product.id;
-                            option.textContent = product.name;
-                            option.dataset.price = product.price;
-                            productSelect.appendChild(option);
-                        });
-                    }
-                }
-
                 if (e.target.classList.contains('product-select')) {
                     const productItem = e.target.closest('.product-item');
                     const priceInput = productItem.querySelector('.unit-price');
-                    const quantityInput = productItem.querySelector('.quantity-input');
                     const subtotalSpan = productItem.querySelector('.subtotal');
 
                     if (e.target.value) {
@@ -320,6 +388,7 @@
                     } else {
                         priceInput.value = '';
                         subtotalSpan.textContent = 'R$ 0,00';
+                        updateTotals();
                     }
                 }
 
@@ -333,14 +402,41 @@
                 }
             });
 
-            // Atualizar preços em tempo real enquanto digita a quantidade
             document.addEventListener('input', function(e) {
                 if (e.target.classList.contains('quantity-input')) {
+                    let value = parseInt(e.target.value, 10);
+                    if (!Number.isFinite(value) || value < 1) value = 1;
+                    e.target.value = value;
                     updateSubtotal(e.target.closest('.product-item'));
                 }
             });
 
-            // Estilizar opções de pagamento selecionadas
+            document.addEventListener('blur', function(e) {
+                if (e.target.classList.contains('quantity-input')) {
+                    let value = parseInt(e.target.value, 10);
+                    if (!Number.isFinite(value) || value < 1) value = 1;
+                    e.target.value = value;
+                    updateSubtotal(e.target.closest('.product-item'));
+                }
+            }, true);
+
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.qty-decrement')) {
+                    const productItem = e.target.closest('.product-item');
+                    const input = productItem.querySelector('.quantity-input');
+                    const current = parseInt(input.value) || 1;
+                    input.value = Math.max(1, current - 1);
+                    updateSubtotal(productItem);
+                }
+                if (e.target.closest('.qty-increment')) {
+                    const productItem = e.target.closest('.product-item');
+                    const input = productItem.querySelector('.quantity-input');
+                    const current = parseInt(input.value) || 1;
+                    input.value = current + 1;
+                    updateSubtotal(productItem);
+                }
+            });
+
             document.addEventListener('change', function(e) {
                 if (e.target.classList.contains('payment-method')) {
                     document.querySelectorAll('.payment-option').forEach(option => {
@@ -376,7 +472,8 @@
                 let totalItems = 0;
                 let totalAmount = 0;
                 let totalProducts = 0;
-                const isCommunityMember = document.querySelector('input[name="is_community_member"]')?.checked ?? false;
+                const isCommunityMember = document.querySelector('input[name="is_community_member"]')?.checked ??
+                    false;
 
                 productItems.forEach(item => {
                     const quantity = parseInt(item.querySelector('.quantity-input').value) || 0;
@@ -398,28 +495,35 @@
                     `R$ ${totalAmount.toFixed(2).replace('.', ',')}`;
             }
 
-            // Adicionar produto
             document.getElementById('addProduct').addEventListener('click', function() {
                 productIndex++;
                 const productItem = document.querySelector('.product-item').cloneNode(true);
 
-                // Limpar valores
                 productItem.querySelector('.quantity-input').value = '1';
                 productItem.querySelector('.unit-price').value = '';
                 productItem.querySelector('.subtotal').textContent = 'R$ 0,00';
 
-                // Atualizar names
-                productItem.querySelector('.product-select').name = `items[${productIndex}][product_id]`;
+                // Se clonou um select já decorado pelo Choices, desfazer wrapper e reconfigurar
+                const clonedChoicesWrapper = productItem.querySelector('.choices');
+                if (clonedChoicesWrapper) {
+                    const innerSelect = clonedChoicesWrapper.querySelector('select.product-select');
+                    if (innerSelect) {
+                        clonedChoicesWrapper.parentNode.replaceChild(innerSelect, clonedChoicesWrapper);
+                        innerSelect.removeAttribute('hidden');
+                        innerSelect.style.display = '';
+                    }
+                }
+
+                const newSelect = productItem.querySelector('.product-select');
+                newSelect.name = `items[${productIndex}][product_id]`;
                 productItem.querySelector('.quantity-input').name = `items[${productIndex}][quantity]`;
 
-                // Popular o select com produtos
-                const newProductSelect = productItem.querySelector('.product-select');
-                populateProductSelect(newProductSelect);
+                populateProductSelect(newSelect);
+                decorateWithChoices(newSelect);
 
                 document.getElementById('productsContainer').appendChild(productItem);
             });
 
-            // Remover produto
             document.addEventListener('click', function(e) {
                 if (e.target.classList.contains('remove-product')) {
                     const productItems = document.querySelectorAll('.product-item');
@@ -430,7 +534,6 @@
                 }
             });
 
-            // Validação do formulário
             document.getElementById('saleForm').addEventListener('submit', function(e) {
                 const productItems = document.querySelectorAll('.product-item');
                 let hasValidProducts = false;
@@ -465,7 +568,6 @@
                 }
             });
 
-            // Atualizar total quando marcar/desmarcar Comunidade de Vida
             document.addEventListener('change', function(e) {
                 if (e.target.name === 'is_community_member') {
                     updateTotals();
