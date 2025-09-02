@@ -44,16 +44,16 @@
                         Vendas
                     </a>
 
-                    <a href="{{ route('reports.index') }}"
-                        class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('reports.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
-                        <i class="fas fa-file-lines mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
-                        Relatórios
-                    </a>
-
                     <a href="{{ route('products.index') }}"
                         class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('products.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
                         <i class="fas fa-box mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
                         Produtos
+                    </a>
+
+                    <a href="{{ route('reports.index') }}"
+                        class="group relative px-6 py-3 font-medium rounded-xl transition-all duration-300 transform hover:-translate-y-1 {{ request()->routeIs('reports.*') ? 'bg-gray-900 text-white shadow-lg' : 'text-gray-700 hover:bg-gray-900 hover:text-white hover:shadow-lg' }}">
+                        <i class="fas fa-file-lines mr-2 group-hover:rotate-12 transition-transform duration-300"></i>
+                        Relatórios
                     </a>
 
                     <!-- Botão de Logout -->
