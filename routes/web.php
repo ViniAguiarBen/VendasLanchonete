@@ -13,7 +13,7 @@ Route::post('/auth', [SimpleAuthController::class, 'login'])->name('simple.auth.
 Route::post('/logout', [SimpleAuthController::class, 'logout'])->name('simple.auth.logout');
 
 Route::get('/', function () {
-    return redirect()->route('simple.auth');
+    return view('landing');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('simple.auth');
