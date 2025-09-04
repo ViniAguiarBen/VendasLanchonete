@@ -52,9 +52,10 @@ class SaleController extends Controller
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1',
-            'payment_method' => 'required|in:dinheiro,cartao,pix',
-            'card_type' => 'required_if:payment_method,cartao|in:credito,debito',
+            'payment_method' => 'nullable|in:dinheiro,cartao,pix|required_if:status,pago',
+            'card_type' => 'nullable|in:credito,debito|required_if:payment_method,cartao',
             'is_community_member' => 'nullable|boolean',
+            'status' => 'nullable|in:pago,devendo',
         ]);
 
         try {
@@ -72,12 +73,19 @@ class SaleController extends Controller
                 $totalAmount = round($totalAmount * 0.7, 2);
             }
 
+            $status = $request->input('status', 'pago');
+            $paymentMethod = $status === 'pago' ? $request->input('payment_method') : null;
+            $cardType = ($status === 'pago' && $request->input('payment_method') === 'cartao')
+                ? $request->input('card_type')
+                : null;
+
             $sale = Sale::create([
                 'sale_date' => now(),
                 'total_amount' => $totalAmount,
-                'payment_method' => $request->payment_method,
-                'card_type' => $request->card_type,
+                'payment_method' => $paymentMethod,
+                'card_type' => $cardType,
                 'is_community_member' => $isCommunityMember,
+                'status' => $status,
                 'user_id' => 1, // Usuário padrão do sistema
             ]);
 

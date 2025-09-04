@@ -138,6 +138,9 @@
                                     Pagamento
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Status
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Total
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -184,17 +187,32 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
+                                        @if ($sale->payment_method)
+                                            <span
+                                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold 
+                                            @if ($sale->payment_method === 'dinheiro') bg-green-100 text-green-800 border border-green-200
+                                            @elseif($sale->payment_method === 'cartao') bg-blue-100 text-blue-800 border border-blue-200
+                                            @else bg-purple-100 text-purple-800 border border-purple-200 @endif">
+                                                <i
+                                                    class="fas fa-@if ($sale->payment_method === 'dinheiro') money-bill-wave @elseif($sale->payment_method === 'cartao') credit-card @else bolt @endif mr-2"></i>
+                                                {{ ucfirst($sale->payment_method) }}
+                                                @if ($sale->payment_method === 'cartao' && $sale->card_type)
+                                                    ({{ ucfirst($sale->card_type) }})
+                                                @endif
+                                            </span>
+                                        @else
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">
+                                                <i class="fas fa-exclamation-circle mr-2"></i> Devendo
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
                                         <span
-                                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold 
-                                        @if ($sale->payment_method === 'dinheiro') bg-green-100 text-green-800 border border-green-200
-                                        @elseif($sale->payment_method === 'cartao') bg-blue-100 text-blue-800 border border-blue-200
-                                        @else bg-purple-100 text-purple-800 border border-purple-200 @endif">
+                                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
+                                            @if ($sale->status === 'pago') bg-emerald-100 text-emerald-800 border border-emerald-200 @else bg-orange-100 text-orange-800 border border-orange-200 @endif">
                                             <i
-                                                class="fas fa-@if ($sale->payment_method === 'dinheiro') money-bill-wave @elseif($sale->payment_method === 'cartao') credit-card @else bolt @endif mr-2"></i>
-                                            {{ ucfirst($sale->payment_method) }}
-                                            @if ($sale->payment_method === 'cartao' && $sale->card_type)
-                                                ({{ ucfirst($sale->card_type) }})
-                                            @endif
+                                                class="fas fa-@if ($sale->status === 'pago') check-circle @else exclamation-circle @endif mr-2"></i>
+                                            {{ ucfirst($sale->status) }}
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">

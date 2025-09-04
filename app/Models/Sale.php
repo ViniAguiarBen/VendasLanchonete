@@ -18,6 +18,7 @@ class Sale extends Model
         'card_type',
         'user_id',
         'is_community_member',
+        'status',
     ];
 
     protected $casts = [

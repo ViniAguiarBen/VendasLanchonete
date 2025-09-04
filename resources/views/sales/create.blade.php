@@ -139,8 +139,40 @@
                                     </div>
                                 </div>
 
-                                <!-- Pagamento e Benefício -->
+                                <!-- Pagamento, Status e Benefício -->
                                 <div class="mt-6 space-y-6">
+                                    <!-- Status da Venda -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-4">Status da Venda</label>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-1">
+                                            <label
+                                                class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200">
+                                                <input type="radio" name="status" value="pago"
+                                                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                                <div class="ml-3">
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-check-circle text-green-600 mr-2"></i>
+                                                        <span class="text-sm font-medium text-gray-900">Pago</span>
+                                                    </div>
+                                                    <p class="text-xs text-gray-500">Pagamento recebido no ato</p>
+                                                </div>
+                                            </label>
+
+                                            <label
+                                                class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200">
+                                                <input type="radio" name="status" value="devendo"
+                                                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300"
+                                                    checked>
+                                                <div class="ml-3">
+                                                    <div class="flex items-center">
+                                                        <i class="fas fa-exclamation-circle text-orange-600 mr-2"></i>
+                                                        <span class="text-sm font-medium text-gray-900">Devendo</span>
+                                                    </div>
+                                                    <p class="text-xs text-gray-500">Cliente fica com pendência</p>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
                                     <!-- Comunidade de Vida -->
                                     <div>
                                         <label
@@ -156,15 +188,14 @@
                                     </div>
 
                                     <!-- Forma de Pagamento -->
-                                    <div>
+                                    <div id="paymentSection" class="collapsible">
                                         <label class="block text-sm font-medium text-gray-700 mb-4">Método de
                                             Pagamento</label>
                                         <div class="grid grid-cols-1 md:grid-cols-3 gap-1">
                                             <label
                                                 class="flex items-center py-4 px-2 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all duration-200 payment-option">
                                                 <input type="radio" name="payment_method" value="dinheiro"
-                                                    class="payment-method h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300"
-                                                    required>
+                                                    class="payment-method h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
                                                 <div class="ml-3">
                                                     <div class="flex items-center">
                                                         <i class="fas fa-money-bill-wave text-green-600 mr-2"></i>
@@ -202,7 +233,7 @@
                                         </div>
                                     </div>
 
-                                    <div id="cardTypeSection" class="hidden">
+                                    <div id="cardTypeSection" class="collapsible">
                                         <label class="block text-sm font-medium text-gray-700 mb-3">Tipo de Cartão</label>
                                         <div class="flex space-x-4">
                                             <label class="flex items-center">
@@ -317,6 +348,23 @@
             border-color: #9CA3AF transparent transparent;
             right: 1rem;
         }
+
+        /* Seções com animação de abertura/fechamento */
+        .collapsible {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform-origin: top;
+            transform: scaleY(0.98);
+            transition: max-height 250ms ease, opacity 250ms ease, transform 250ms ease;
+        }
+
+        .collapsible.open {
+            max-height: 1000px;
+            /* suficiente para o conteúdo */
+            opacity: 1;
+            transform: scaleY(1);
+        }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/choices.js/public/assets/scripts/choices.min.js"></script>
 
@@ -393,9 +441,36 @@
                 if (e.target.classList.contains('payment-method')) {
                     const cardTypeSection = document.getElementById('cardTypeSection');
                     if (e.target.value === 'cartao') {
-                        cardTypeSection.classList.remove('hidden');
+                        cardTypeSection.classList.add('open');
                     } else {
-                        cardTypeSection.classList.add('hidden');
+                        cardTypeSection.classList.remove('open');
+                        document.querySelectorAll('input[name="card_type"]').forEach(r => r.checked =
+                        false);
+                    }
+                }
+
+                if (e.target.name === 'status') {
+                    const paymentSection = document.getElementById('paymentSection');
+                    const cardTypeSection = document.getElementById('cardTypeSection');
+                    const isPago = e.target.value === 'pago';
+                    const paymentRadios = document.querySelectorAll('input.payment-method');
+
+                    if (isPago) {
+                        paymentSection.classList.add('open');
+                        paymentRadios.forEach(r => r.required = true);
+                    } else {
+                        paymentSection.classList.remove('open');
+                        paymentRadios.forEach(r => {
+                            r.required = false;
+                            r.checked = false;
+                        });
+                        cardTypeSection.classList.remove('open');
+                        document.querySelectorAll('input[name="card_type"]').forEach(r => r.checked =
+                        false);
+                        document.querySelectorAll('.payment-option').forEach(option => {
+                            option.classList.remove('border-green-500', 'bg-green-50');
+                            option.classList.add('border-gray-200');
+                        });
                     }
                 }
             });
@@ -562,19 +637,22 @@
                     return;
                 }
 
-                const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
-                if (!paymentMethod) {
-                    e.preventDefault();
-                    alert('Selecione uma forma de pagamento.');
-                    return;
-                }
-
-                if (paymentMethod.value === 'cartao') {
-                    const cardType = document.querySelector('input[name="card_type"]:checked');
-                    if (!cardType) {
+                const selectedStatus = document.querySelector('input[name="status"]:checked');
+                const isPago = selectedStatus && selectedStatus.value === 'pago';
+                if (isPago) {
+                    const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+                    if (!paymentMethod) {
                         e.preventDefault();
-                        alert('Selecione o tipo de cartão.');
+                        alert('Selecione uma forma de pagamento.');
                         return;
+                    }
+                    if (paymentMethod.value === 'cartao') {
+                        const cardType = document.querySelector('input[name="card_type"]:checked');
+                        if (!cardType) {
+                            e.preventDefault();
+                            alert('Selecione o tipo de cartão.');
+                            return;
+                        }
                     }
                 }
             });
@@ -584,6 +662,17 @@
                     updateTotals();
                 }
             });
+            // Estado inicial baseado no status padrão
+            const initialStatus = document.querySelector('input[name="status"]:checked');
+            const paymentSection = document.getElementById('paymentSection');
+            const paymentRadios = document.querySelectorAll('input.payment-method');
+            if (initialStatus && initialStatus.value === 'pago') {
+                paymentSection.classList.add('open');
+                paymentRadios.forEach(r => r.required = true);
+            } else {
+                paymentSection.classList.remove('open');
+                paymentRadios.forEach(r => r.required = false);
+            }
         });
     </script>
 @endsection
