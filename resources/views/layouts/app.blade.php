@@ -221,6 +221,11 @@
         </div>
     </footer>
 
+    <!-- Overlay de Loading Global -->
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="true" role="status" aria-live="polite">
+        <div class="loading-spinner" aria-label="Carregando"></div>
+    </div>
+
     <!-- JavaScript para menu mobile com animações -->
     <script>
         document.getElementById('mobile-menu-button').addEventListener('click', function() {

@@ -10,13 +10,45 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
+/* Overlay de Loading Global */
+.loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+}
+
+.loading-overlay.show {
+    display: flex;
+}
+
+.loading-spinner {
+    width: 64px;
+    height: 64px;
+    border: 6px solid rgba(255, 255, 255, 0.25);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.25);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 /* Animações personalizadas */
 @keyframes fade-in-down {
     from {
         opacity: 0;
         transform: translateY(-20px);
     }
- 
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -28,7 +60,7 @@
         opacity: 0;
         transform: translateX(20px);
     }
- 
+
     to {
         opacity: 1;
         transform: translateX(0);
@@ -41,7 +73,7 @@
         transform: translateY(-10px);
         max-height: 0;
     }
- 
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -55,7 +87,7 @@
         transform: translateY(0);
         max-height: 300px;
     }
- 
+
     to {
         opacity: 0;
         transform: translateY(-10px);
@@ -64,12 +96,12 @@
 }
 
 @keyframes pulse-glow {
- 
+
     0%,
     100% {
         box-shadow: 0 0 20px rgba(251, 146, 60, 0.3);
     }
- 
+
     50% {
         box-shadow: 0 0 30px rgba(251, 146, 60, 0.6);
     }
