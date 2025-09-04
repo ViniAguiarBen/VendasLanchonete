@@ -129,9 +129,6 @@
                                     Data/Hora
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Atendente
-                                </th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Produtos
                                 </th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -159,17 +156,11 @@
                                                     <i class="fas fa-receipt text-white"></i>
                                                 </div>
                                             </div>
-                                            <div class="ml-4">
-                                                <div class="text-sm font-medium text-gray-900">#{{ $sale->id }}</div>
-                                            </div>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm text-gray-900">{{ $sale->sale_date->format('d/m/Y') }}</div>
                                         <div class="text-sm text-gray-500">{{ $sale->sale_date->format('H:i') }}</div>
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">{{ $sale->user->name }}</div>
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="space-y-1">
@@ -201,12 +192,12 @@
                                         @elseif($sale->status === 'pago')
                                             <span
                                                 class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                <i class="fas fa-check-circle mr-2"></i> Pago
+                                                Pago
                                             </span>
                                         @else
                                             <span
                                                 class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">
-                                                <i class="fas fa-exclamation-circle mr-2"></i> Devendo
+                                                Devendo
                                             </span>
                                         @endif
                                     </td>
@@ -214,8 +205,6 @@
                                         <span
                                             class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold
                                             @if ($sale->status === 'pago') bg-emerald-100 text-emerald-800 border border-emerald-200 @else bg-orange-100 text-orange-800 border border-orange-200 @endif">
-                                            <i
-                                                class="fas fa-@if ($sale->status === 'pago') check-circle @else exclamation-circle @endif mr-2"></i>
                                             {{ ucfirst($sale->status) }}
                                         </span>
                                     </td>
@@ -224,7 +213,7 @@
                                             @if ($sale->is_community_member)
                                                 <span
                                                     class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                    <i class="fas fa-users mr-1"></i> Comunidade (30% off)
+                                                    <i class="fas fa-users mr-1"></i>(30% off)
                                                 </span>
                                             @endif
                                             <div class="text-lg font-bold text-gray-900">R$
