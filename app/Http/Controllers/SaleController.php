@@ -161,4 +161,35 @@ class SaleController extends Controller
                 ->with('error', 'Erro ao excluir venda');
         }
     }
+
+    /**
+     * Mark a devendo sale as paid.
+     */
+    public function pay(Request $request, Sale $sale)
+    {
+        if ($sale->status === 'pago') {
+            return redirect()->route('sales.index')->with('info', 'Esta venda já está marcada como paga.');
+        }
+
+        $request->validate([
+            'payment_method' => 'required|in:dinheiro,cartao,pix',
+            'card_type' => 'nullable|in:credito,debito|required_if:payment_method,cartao',
+        ]);
+
+        try {
+            DB::beginTransaction();
+
+            $sale->update([
+                'status' => 'pago',
+                'payment_method' => $request->input('payment_method'),
+                'card_type' => $request->input('payment_method') === 'cartao' ? $request->input('card_type') : null,
+            ]);
+
+            DB::commit();
+            return redirect()->route('sales.index')->with('success', 'Venda marcada como paga com sucesso.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Não foi possível marcar como paga.');
+        }
+    }
 }

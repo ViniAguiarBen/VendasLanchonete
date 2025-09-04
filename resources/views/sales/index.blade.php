@@ -193,15 +193,19 @@
                                             @if ($sale->payment_method === 'dinheiro') bg-green-100 text-green-800 border border-green-200
                                             @elseif($sale->payment_method === 'cartao') bg-blue-100 text-blue-800 border border-blue-200
                                             @else bg-purple-100 text-purple-800 border border-purple-200 @endif">
-                                                <i
-                                                    class="fas fa-@if ($sale->payment_method === 'dinheiro') money-bill-wave @elseif($sale->payment_method === 'cartao') credit-card @else bolt @endif mr-2"></i>
                                                 {{ ucfirst($sale->payment_method) }}
                                                 @if ($sale->payment_method === 'cartao' && $sale->card_type)
                                                     ({{ ucfirst($sale->card_type) }})
                                                 @endif
                                             </span>
+                                        @elseif($sale->status === 'pago')
+                                            <span
+                                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                <i class="fas fa-check-circle mr-2"></i> Pago
+                                            </span>
                                         @else
-                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">
+                                            <span
+                                                class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-orange-100 text-orange-800 border border-orange-200">
                                                 <i class="fas fa-exclamation-circle mr-2"></i> Devendo
                                             </span>
                                         @endif
@@ -228,11 +232,20 @@
                                         </div>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                        <a href="{{ route('sales.show', $sale) }}"
-                                            class="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-all duration-200">
-                                            <i class="fas fa-eye mr-2"></i>
-                                            Ver
-                                        </a>
+                                        @if ($sale->status === 'devendo')
+                                            <button type="button"
+                                                class="open-pay-modal inline-flex items-center px-3 py-2 border border-emerald-300 text-emerald-700 text-sm font-medium rounded-lg hover:bg-emerald-50 transition-all duration-200"
+                                                data-action="{{ route('sales.pay', $sale) }}">
+                                                <i class="fas fa-cash-register mr-2"></i>
+                                                Pagar
+                                            </button>
+                                        @else
+                                            <a href="{{ route('sales.show', $sale) }}"
+                                                class="inline-flex items-center px-3 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-all duration-200">
+                                                <i class="fas fa-eye mr-2"></i>
+                                                Ver
+                                            </a>
+                                        @endif
                                         <form action="{{ route('sales.destroy', $sale) }}" method="POST" class="inline"
                                             onsubmit="return confirm('Tem certeza que deseja excluir esta venda? Esta ação é irreversível.');">
                                             @csrf
@@ -276,4 +289,215 @@
             </div>
         @endif
     </div>
+
+    <!-- Modal de Pagamento -->
+    <div id="payModal" class="fixed inset-0 z-50 hidden" aria-hidden="true">
+        <div class="absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 ease-out modal-backdrop"></div>
+        <div class="min-h-screen flex items-end sm:items-center justify-center p-4">
+            <div
+                class="bg-white w-full sm:max-w-lg rounded-2xl shadow-2xl transform translate-y-8 sm:translate-y-0 scale-95 opacity-0 transition-all duration-300 ease-out modal-panel">
+                <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                    <h3 class="text-lg font-semibold text-gray-900"><i class="fas fa-cash-register mr-2"></i> Confirmar
+                        Pagamento</h3>
+                    <button type="button" class="close-pay-modal text-gray-500 hover:text-gray-700"><i
+                            class="fas fa-times"></i></button>
+                </div>
+                <form id="payModalForm" method="POST" action="#">
+                    <input type="hidden" name="_token" value="{{ csrf_token() }}" />
+                    <div class="px-6 py-5">
+                        <p class="text-sm text-gray-600 mb-3">Selecione o método de pagamento:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <label
+                                class="flex items-center p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300">
+                                <input type="radio" name="payment_method" value="dinheiro"
+                                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                <span class="ml-2 text-sm">Dinheiro</span>
+                            </label>
+                            <label
+                                class="flex items-center p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300">
+                                <input type="radio" name="payment_method" value="cartao"
+                                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                <span class="ml-2 text-sm">Cartão</span>
+                            </label>
+                            <label
+                                class="flex items-center p-3 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300">
+                                <input type="radio" name="payment_method" value="pix"
+                                    class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                <span class="ml-2 text-sm">PIX</span>
+                            </label>
+                        </div>
+                        <div id="modalCardType"
+                            class="mt-4 max-h-0 opacity-0 overflow-hidden transition-all duration-300 ease-out">
+                            <p class="text-sm text-gray-600 mb-2">Tipo de Cartão:</p>
+                            <div class="flex space-x-6">
+                                <label class="flex items-center">
+                                    <input type="radio" name="card_type" value="credito"
+                                        class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                    <span class="ml-2 text-sm">Crédito</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="card_type" value="debito"
+                                        class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                    <span class="ml-2 text-sm">Débito</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-end space-x-3">
+                        <button type="button"
+                            class="close-pay-modal inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50">Cancelar</button>
+                        <button type="submit"
+                            class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700"><i
+                                class="fas fa-check mr-2"></i>Confirmar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .pay-collapsible {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 250ms ease, opacity 250ms ease;
+        }
+
+        .pay-collapsible.open {
+            max-height: 420px;
+            opacity: 1;
+        }
+
+        .pay-card-type {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 250ms ease, opacity 250ms ease;
+        }
+
+        .pay-card-type.open {
+            max-height: 120px;
+            opacity: 1;
+        }
+
+        #payModal.active .modal-backdrop {
+            opacity: 1;
+        }
+
+        #payModal.active .modal-panel {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.toggle-pay').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var target = document.querySelector(this.getAttribute('data-target'));
+                    if (!target) return;
+                    target.classList.toggle('open');
+                });
+            });
+
+            document.querySelectorAll('form[id^="payForm-"]').forEach(function(form) {
+                form.addEventListener('change', function(e) {
+                    if (e.target && e.target.name === 'payment_method') {
+                        var cardType = this.querySelector('.pay-card-type');
+                        if (!cardType) return;
+                        if (e.target.value === 'cartao') {
+                            cardType.classList.add('open');
+                        } else {
+                            cardType.classList.remove('open');
+                            this.querySelectorAll('input[name="card_type"]').forEach(function(r) {
+                                r.checked = false;
+                            });
+                        }
+                    }
+                });
+
+                form.addEventListener('submit', function(e) {
+                    var method = this.querySelector('input[name="payment_method"]:checked');
+                    if (!method) {
+                        e.preventDefault();
+                        alert('Selecione um método de pagamento.');
+                        return;
+                    }
+                    if (method.value === 'cartao') {
+                        var card = this.querySelector('input[name="card_type"]:checked');
+                        if (!card) {
+                            e.preventDefault();
+                            alert('Selecione o tipo de cartão.');
+                        }
+                    }
+                });
+            });
+
+            var modal = document.getElementById('payModal');
+            var form = document.getElementById('payModalForm');
+            var cardType = document.getElementById('modalCardType');
+
+            function openModal(actionUrl) {
+                form.setAttribute('action', actionUrl);
+                form.reset();
+                cardType.style.maxHeight = '0px';
+                cardType.style.opacity = '0';
+                modal.classList.remove('hidden');
+                // start animation on next frame
+                requestAnimationFrame(function() {
+                    modal.classList.add('active');
+                });
+            }
+
+            function closeModal() {
+                modal.classList.remove('active');
+                // wait for transition to finish then hide
+                setTimeout(function() {
+                    modal.classList.add('hidden');
+                }, 250);
+            }
+
+            document.querySelectorAll('.open-pay-modal').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    openModal(this.getAttribute('data-action'));
+                });
+            });
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+            document.querySelectorAll('.close-pay-modal').forEach(function(btn) {
+                btn.addEventListener('click', closeModal);
+            });
+
+            form.addEventListener('change', function(e) {
+                if (e.target && e.target.name === 'payment_method') {
+                    if (e.target.value === 'cartao') {
+                        cardType.style.maxHeight = '200px';
+                        cardType.style.opacity = '1';
+                    } else {
+                        cardType.style.maxHeight = '0px';
+                        cardType.style.opacity = '0';
+                        form.querySelectorAll('input[name="card_type"]').forEach(function(r) {
+                            r.checked = false;
+                        });
+                    }
+                }
+            });
+            form.addEventListener('submit', function(e) {
+                var method = form.querySelector('input[name="payment_method"]:checked');
+                if (!method) {
+                    e.preventDefault();
+                    alert('Selecione um método de pagamento.');
+                    return;
+                }
+                if (method.value === 'cartao') {
+                    var card = form.querySelector('input[name="card_type"]:checked');
+                    if (!card) {
+                        e.preventDefault();
+                        alert('Selecione o tipo de cartão.');
+                    }
+                }
+            });
+        });
+    </script>
 @endsection

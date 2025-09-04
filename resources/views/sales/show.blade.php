@@ -304,6 +304,64 @@
                     Nova Venda
                 </a>
 
+                @if ($sale->status === 'devendo')
+                    <div class="inline-flex flex-col items-stretch">
+                        <button type="button" data-target="#payFormShow"
+                            class="toggle-pay-show inline-flex items-center px-6 py-3 border border-emerald-300 text-emerald-700 font-medium rounded-xl shadow-sm hover:bg-emerald-50 transition-all duration-200">
+                            <i class="fas fa-cash-register mr-2"></i>
+                            Pagar
+                        </button>
+                        <form id="payFormShow" action="{{ route('sales.pay', $sale) }}" method="POST"
+                            class="mt-3 pay-collapsible">
+                            @csrf
+                            <div class="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
+                                <div class="text-xs text-gray-600 mb-2">Selecione o método de pagamento</div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                    <label
+                                        class="flex items-center p-2 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-gray-300">
+                                        <input type="radio" name="payment_method" value="dinheiro"
+                                            class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                        <span class="ml-2 text-sm">Dinheiro</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center p-2 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-gray-300">
+                                        <input type="radio" name="payment_method" value="cartao"
+                                            class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                        <span class="ml-2 text-sm">Cartão</span>
+                                    </label>
+                                    <label
+                                        class="flex items-center p-2 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-gray-300">
+                                        <input type="radio" name="payment_method" value="pix"
+                                            class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                        <span class="ml-2 text-sm">PIX</span>
+                                    </label>
+                                </div>
+                                <div class="mt-3 pay-card-type collapsible">
+                                    <div class="text-xs text-gray-600 mb-2">Tipo de Cartão</div>
+                                    <div class="flex space-x-4">
+                                        <label class="flex items-center">
+                                            <input type="radio" name="card_type" value="credito"
+                                                class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                            <span class="ml-2 text-sm">Crédito</span>
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="radio" name="card_type" value="debito"
+                                                class="h-4 w-4 text-gray-900 focus:ring-gray-900 border-gray-300">
+                                            <span class="ml-2 text-sm">Débito</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex justify-end">
+                                    <button type="submit"
+                                        class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700">
+                                        <i class="fas fa-check mr-2"></i> Confirmar Pagamento
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                @endif
+
                 <form action="{{ route('sales.destroy', $sale) }}" method="POST"
                     onsubmit="return confirm('Tem certeza que deseja excluir esta venda? Esta ação é irreversível.');">
                     @csrf
@@ -317,4 +375,73 @@
             </div>
         </div>
     </div>
+    <style>
+        .pay-collapsible {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 250ms ease, opacity 250ms ease;
+        }
+
+        .pay-collapsible.open {
+            max-height: 420px;
+            opacity: 1;
+        }
+
+        .pay-card-type {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 250ms ease, opacity 250ms ease;
+        }
+
+        .pay-card-type.open {
+            max-height: 120px;
+            opacity: 1;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var toggle = document.querySelector('.toggle-pay-show');
+            if (toggle) {
+                toggle.addEventListener('click', function() {
+                    var target = document.querySelector(this.getAttribute('data-target'));
+                    if (!target) return;
+                    target.classList.toggle('open');
+                });
+            }
+            var form = document.getElementById('payFormShow');
+            if (form) {
+                form.addEventListener('change', function(e) {
+                    if (e.target && e.target.name === 'payment_method') {
+                        var cardType = form.querySelector('.pay-card-type');
+                        if (!cardType) return;
+                        if (e.target.value === 'cartao') {
+                            cardType.classList.add('open');
+                        } else {
+                            cardType.classList.remove('open');
+                            form.querySelectorAll('input[name="card_type"]').forEach(function(r) {
+                                r.checked = false;
+                            });
+                        }
+                    }
+                });
+                form.addEventListener('submit', function(e) {
+                    var method = form.querySelector('input[name="payment_method"]:checked');
+                    if (!method) {
+                        e.preventDefault();
+                        alert('Selecione um método de pagamento.');
+                        return;
+                    }
+                    if (method.value === 'cartao') {
+                        var card = form.querySelector('input[name="card_type"]:checked');
+                        if (!card) {
+                            e.preventDefault();
+                            alert('Selecione o tipo de cartão.');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 @endsection
