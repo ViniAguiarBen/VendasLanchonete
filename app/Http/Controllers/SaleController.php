@@ -28,7 +28,7 @@ class SaleController extends Controller
             ]);
         }
 
-        $sales = $query->paginate(20)->withQueryString();
+        $sales = $query->paginate(10)->withQueryString();
 
         return view('sales.index', compact('sales', 'start', 'end'));
     }
