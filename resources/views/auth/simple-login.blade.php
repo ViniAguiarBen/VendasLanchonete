@@ -5,15 +5,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Lanchonete Shalom</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 
-<body class="bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
+<body
+    class="bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-100 min-h-screen flex items-center justify-center p-4">
     <div class="max-w-md w-full mx-auto">
         <!-- Header com Logo -->
         <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-900 p-3 rounded-full shadow-lg mb-6 transform hover:scale-110 transition-transform duration-300">
+            <div
+                class="inline-flex items-center justify-center w-20 h-20 bg-gray-900 p-3 rounded-full shadow-lg mb-6 transform hover:scale-110 transition-transform duration-300">
                 <i class="fas fa-hamburger text-3xl text-white"></i>
             </div>
             <h1 class="text-3xl font-bold text-gray-900 mb-2">Lanchonete Shalom</h1>
